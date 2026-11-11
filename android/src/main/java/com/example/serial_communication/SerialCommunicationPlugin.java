@@ -69,22 +69,27 @@ public class SerialCommunicationPlugin implements FlutterPlugin, MethodCallHandl
         result.success(list);
         break;
       case "embeddedSerial/openPort1":
-        communication.openPort1(argments.get("serialPort"), Boolean.parseBoolean(argments.get("dataFormat")),Integer.parseInt(argments.get("baudRate")));
+        result.success(communication.openPort1(argments.get("serialPort"), Boolean.parseBoolean(argments.get("dataFormat")),Integer.parseInt(argments.get("baudRate"))));
         break;
       case "embeddedSerial/openPort2":
         communication.openPort2(argments.get("serialPort"), Boolean.parseBoolean(argments.get("dataFormat")),Integer.parseInt(argments.get("baudRate")));
+        result.success(null);
         break;
       case "embeddedSerial/closePort1":
         communication.closePort1();
+        result.success(null);
         break;
       case "embeddedSerial/closePort2":
         communication.closePort2();
+        result.success(null);
         break;
       case "embeddedSerial/sendPort1":
         communication.sendPort1(argments.get("message"));
+        result.success(null);
         break;
       case "embeddedSerial/sendPort2":
         communication.sendPort2(argments.get("message"));
+        result.success(null);
         break;
       case "embeddedSerial/clearLog":
         communication.logChannelPort1 = "";
@@ -92,21 +97,25 @@ public class SerialCommunicationPlugin implements FlutterPlugin, MethodCallHandl
         communication.readChannelPort1 = "";
         communication.readChannelPort2 = "";
         receiver.sendEvent(  Map.of("logChannelPort1", communication.logChannelPort1, "readChannelPort1", communication.readChannelPort1, "logChannelPort2", communication.logChannelPort2, "readChannelPort2", communication.readChannelPort2));
+        result.success(null);
         break;
       case "embeddedSerial/clearReadPort1":
         communication.logChannelPort1 = "";
         communication.logChannelPort2 = "";
         communication.readChannelPort1 = "";
         receiver.sendEvent(  Map.of("logChannelPort1", communication.logChannelPort1, "readChannelPort1", communication.readChannelPort1, "logChannelPort2", communication.logChannelPort2, "readChannelPort2", communication.readChannelPort2));
+        result.success(null);
         break;
       case "embeddedSerial/clearReadPort2":
         communication.logChannelPort1 = "";
         communication.logChannelPort2 = "";
         communication.readChannelPort2 = "";
         receiver.sendEvent(  Map.of("logChannelPort1", communication.logChannelPort1, "readChannelPort1", communication.readChannelPort1, "logChannelPort2", communication.logChannelPort2, "readChannelPort2", communication.readChannelPort2));
+        result.success(null);
         break;
       case "embeddedSerial/destroy":
         communication.destroyResources();
+        result.success(null);
         break;
       default:
         result.notImplemented();

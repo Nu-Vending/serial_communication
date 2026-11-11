@@ -129,32 +129,40 @@ public class OpenCommunication  {
         return entryValues;
     }
 
-    public void openPort1(String name, boolean isAscii, int baudRate) {
+    /** Returns "OK ..." on success, otherwise the reason the port could not be opened. */
+    public String openPort1(String name, boolean isAscii, int baudRate) {
         initDataPort1();
         String checkPort = name;
         if (TextUtils.isEmpty(checkPort)) {
-            return;
+            return "ERROR empty port name";
         } else if (TextUtils.equals(checkPort, "other")) {
             checkPort = name;
             if (TextUtils.isEmpty(checkPort)) {
-                return;
+                return "ERROR empty port name";
             }
         }
 
         if (TextUtils.equals(currentPort1, checkPort)) {
-            return;
+            return "OK already open " + checkPort;
         }
 
         if (!TextUtils.isEmpty(currentPort1)) {
             // Close the CurrentPort serial port
             spManager.stopSerialPort1(currentPort1);
+            currentPort1 = "";
         }
 
-        if(entryValues.contains(checkPort)){
-            currentPort1 = checkPort;
-            spManager.startSerialPort1(checkPort, isAscii, baseReader, baudRate);
-            changeCodePort1(isAscii);
+        if (!entryValues.contains(checkPort)) {
+            return "ERROR " + checkPort + " not in available ports (call getAvailablePorts first)";
         }
+
+        // Only mark the port current once it really opened, so a failed open can be retried.
+        if (spManager.startSerialPort1(checkPort, isAscii, baseReader, baudRate)) {
+            currentPort1 = checkPort;
+            changeCodePort1(isAscii);
+            return "OK opened " + checkPort + " @ " + baudRate;
+        }
+        return "ERROR " + spManager.getLastErrorPort1(checkPort);
     }
 
     public void openPort2(String name, boolean isAscii, int baudRate) {

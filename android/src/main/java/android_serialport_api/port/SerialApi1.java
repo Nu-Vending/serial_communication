@@ -25,6 +25,12 @@ class SerialApi1 {
     private int baudRate;
     private int flags;
     private LogInterceptorSerialPort logInterceptor;
+    // Reason the last open() failed, surfaced to Dart (the log interceptor is disabled).
+    private String lastError = "";
+
+    public String getLastError() {
+        return lastError;
+    }
 
     public SerialApi1(String port, boolean isAscii, int baudRate, int flags) {
         this.port = port;
@@ -61,10 +67,11 @@ class SerialApi1 {
             log(SerialApiManager.port, port, isAscii, new StringBuffer().append("Boot failure: Serial port started"));
             return open;
         }
+        lastError = "";
         try {
             serialPort = new android_serialport_api.SerialPort(new File(port), baudRate, 0);
             if (serialPort == null) {
-
+                lastError = "SerialPort == null";
                 log(SerialApiManager.port, port, isAscii, new StringBuffer().append("Boot failure：SerialPort == null"));
             } else {
                 inputStream = serialPort.getInputStream();
@@ -80,8 +87,11 @@ class SerialApi1 {
                 open = true;
                 log(SerialApiManager.port, port, isAscii, new StringBuffer().append("starting success"));
             }
-        } catch (Exception e) {
+        } catch (Throwable e) {
+            // Throwable, not Exception: a missing native lib for this ABI is an
+            // UnsatisfiedLinkError, which would otherwise escape and crash.
             e.printStackTrace();
+            lastError = e.toString();
             log(SerialApiManager.port, port, isAscii, new StringBuffer().append("dead start：").append(e));
             open = false;
         }

@@ -42,26 +42,36 @@ public class SerialPort {
     public SerialPort(File device, int baudrate, int flags) throws SecurityException, IOException {
         /* Check access permission */
         if (!device.canRead() || !device.canWrite()) {
-            try {
-                /* Missing read/write permission, trying to chmod the file */
-                Process su;
-                su = Runtime.getRuntime().exec("/system/xbin/su");
-                String cmd = "chmod 777 " + device.getAbsolutePath() + "\n"
-                        + "exit\n";
-                su.getOutputStream().write(cmd.getBytes());
-                if ((su.waitFor() != 0) || !device.canRead() || !device.canWrite()) {
-                    throw new SecurityException();
+            /* Missing read/write permission, trying to chmod the file.
+             * su lives in different places depending on the board image, so try each. */
+            String[] suPaths = {"/system/xbin/su", "/system/bin/su", "/sbin/su", "/su/bin/su", "su"};
+            StringBuilder tried = new StringBuilder();
+            for (String suPath : suPaths) {
+                try {
+                    Process su = Runtime.getRuntime().exec(suPath);
+                    String cmd = "chmod 666 " + device.getAbsolutePath() + "\n"
+                            + "exit\n";
+                    su.getOutputStream().write(cmd.getBytes());
+                    su.getOutputStream().flush();
+                    int exit = su.waitFor();
+                    tried.append(suPath).append("=exit").append(exit).append(" ");
+                    if (device.canRead() && device.canWrite()) {
+                        break;
+                    }
+                } catch (Exception e) {
+                    tried.append(suPath).append("=").append(e.getClass().getSimpleName()).append(" ");
                 }
-            } catch (Exception e) {
-                e.printStackTrace();
-                throw new SecurityException();
+            }
+            if (!device.canRead() || !device.canWrite()) {
+                throw new SecurityException("no rw permission on " + device.getAbsolutePath()
+                        + " (su tried: " + tried.toString().trim() + ")");
             }
         }
 
         mFd = open(device.getAbsolutePath(), baudrate, flags);
         if (mFd == null) {
             Log.e(TAG, "native open returns null");
-            throw new IOException();
+            throw new IOException("native open returned null for " + device.getAbsolutePath());
         }
         mFileInputStream = new FileInputStream(mFd);
         mFileOutputStream = new FileOutputStream(mFd);

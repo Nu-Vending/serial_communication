@@ -99,6 +99,13 @@ public class SerialApiManager {
         return serial.open(reader);
     }
 
+    public String getLastErrorPort1(String port) {
+        if (serialPorts1.containsKey(port)) {
+            return ((SerialApi1) serialPorts1.get(port)).getLastError();
+        }
+        return "";
+    }
+
     public boolean startSerialPort2(String port, boolean isAscii, int baudRate, int flags, BaseReader reader) {
         SerialApi2 serial;
         if (serialPorts2.containsKey(port)) {
@@ -176,7 +183,7 @@ public class SerialApiManager {
         if (serialPorts1.containsKey(port)) {
             SerialApi1 serial = (SerialApi1) serialPorts1.get(port);
             serial.close();
-            serialPorts1.remove(serial);
+            serialPorts1.remove(port);
             System.gc();
         }
     }
