@@ -17,7 +17,10 @@ import io.flutter.plugin.common.EventChannel;
 import java.util.Map;
 
 class CustomEventHandler extends BroadcastReceiver implements EventChannel.StreamHandler {
-    static EventChannel.EventSink events;
+    // One per plugin instance, never static: when Android opens a second copy of the app, closing that copy's engine
+    // cancels its own handler. With a shared field that also cut off the running copy, which then never heard the
+    // serial port again.
+    private volatile EventChannel.EventSink events;
     static final Handler mainHandler = new Handler(Looper.getMainLooper());
 
 
@@ -32,15 +35,17 @@ class CustomEventHandler extends BroadcastReceiver implements EventChannel.Strea
         events = null;
     }
 
-    static void sendEvent(final Map<String,String> response) {
+    void sendEvent(final Map<String,String> response) {
         // Runnable runnable = () -> events.success(response);
         // mainHandler.post(runnable);
         if (response != null && events != null && mainHandler != null) {
             mainHandler.post(new Runnable() {
               @Override
               public void run() {
+                EventChannel.EventSink sink = events;
+                if (sink == null) return; // cancelled in the meantime
                 try {
-                    events.success(response);
+                    sink.success(response);
                 } catch (Exception e) {
                     Log.e("CustomEventHandler", "Exception sendEvent: " + e.toString());
                 }    

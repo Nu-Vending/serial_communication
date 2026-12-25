@@ -23,6 +23,7 @@ import android_serialport_api.port.SerialApiManager;
 
 
 public class OpenCommunication  {
+    private final CustomEventHandler receiver;
     private SerialApiManager spManager;
     private BaseReader baseReader;
     private String currentPort1;
@@ -34,6 +35,10 @@ public class OpenCommunication  {
 
     List<String> entries = new ArrayList<String>();
     List<String> entryValues = new ArrayList<String>();
+
+    OpenCommunication(CustomEventHandler receiver) {
+        this.receiver = receiver;
+    }
 
     public void destroyResources() {
         spManager.destroyPort1();
@@ -75,7 +80,7 @@ public class OpenCommunication  {
                 //         .append(" read：").append(read).append("\n").toString());
                         .append(read).toString());
 
-                CustomEventHandler.sendEvent(  Map.of("logChannelPort1", logChannelPort1, "readChannelPort1", readChannelPort1));
+                receiver.sendEvent(  Map.of("logChannelPort1", logChannelPort1, "readChannelPort1", readChannelPort1));
 
             }
         };
@@ -116,7 +121,7 @@ public class OpenCommunication  {
                 //         .append(" read：").append(read).append("\n").toString());
                         .append(read).toString());
 
-                CustomEventHandler.sendEvent(  Map.of("logChannelPort2", logChannelPort2, "readChannelPort2", readChannelPort2));
+                receiver.sendEvent(  Map.of("logChannelPort2", logChannelPort2, "readChannelPort2", readChannelPort2));
 
             }
         };
