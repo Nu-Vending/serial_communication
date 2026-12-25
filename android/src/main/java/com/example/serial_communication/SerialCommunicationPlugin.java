@@ -26,8 +26,8 @@ public class SerialCommunicationPlugin implements FlutterPlugin, MethodCallHandl
 
   private MethodChannel methodChannel;
   private EventChannel eventChannel;
-  OpenCommunication communication = new OpenCommunication();
-  private CustomEventHandler receiver;
+  private final CustomEventHandler receiver = new CustomEventHandler();
+  OpenCommunication communication = new OpenCommunication(receiver);
 
   @Override
   public void onAttachedToEngine(@NonNull FlutterPluginBinding flutterPluginBinding) {
@@ -40,7 +40,6 @@ public class SerialCommunicationPlugin implements FlutterPlugin, MethodCallHandl
 
   private void setupChannels(BinaryMessenger messenger, Context context) {
     eventChannel = new EventChannel(messenger, "log_tv");
-    receiver = new CustomEventHandler();
     eventChannel.setStreamHandler(receiver);
   }
 
@@ -56,7 +55,6 @@ public class SerialCommunicationPlugin implements FlutterPlugin, MethodCallHandl
     eventChannel.setStreamHandler(null);
     receiver.onCancel(null);
     eventChannel = null;
-    receiver = null;
   }
 
   @Override
