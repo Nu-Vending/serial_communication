@@ -64,6 +64,9 @@ class SerialApi1 {
                         .append(baudRate).append(" flag bit ：").append(flags)
                         .append(" Start the serial port"));
         if (open) {
+            // The port outlives the screen that opened it. When Android replaces that screen inside the same process,
+            // the new one opens the port again and has to get the data from now on.
+            setReader(reader);
             log(SerialApiManager.port, port, isAscii, new StringBuffer().append("Boot failure: Serial port started"));
             return open;
         }
@@ -119,7 +122,7 @@ class SerialApi1 {
 
         public boolean isRun;
         public boolean isAscii;
-        private BaseReader reader;
+        private volatile BaseReader reader;
 
         public ReadThread(boolean isAscii, BaseReader baseReader) {
             reader = baseReader;
